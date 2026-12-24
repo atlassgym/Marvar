@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marvar — Lugares, recuerdos y momentos para compartir</title>
+  <meta name="description" content="Marvar: un espacio de Martin para compartir lugares, viajes y momentos especiales a través de fotografías y videos.">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="icon" href="assets/logo.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Siempre empezar arriba al abrir o recargar -->
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+  </script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="is-loading">
+
+  <!-- ============ LOADER ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__logo"><img src="assets/logo.webp" alt=""></div>
+    <div class="loader__meta">
+      <span class="loader__label">Preparando el recorrido</span>
+      <span class="loader__count"><span id="loaderNum">0</span>%</span>
+    </div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+
+  <!-- ============ CAPAS FIJAS ============ -->
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+  <!-- ============ NAVEGACIÓN ============ -->
+  <header class="nav">
+    <a class="nav__brand" href="#top" data-magnetic>
+      <img src="assets/logo.webp" alt="Logo de Marvar">
+      <span>Marvar</span>
+    </a>
+    <nav class="nav__links" aria-label="Secciones">
+      <a href="#quien">Quién soy</a>
+      <a href="#explora">Explora</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="nav__cta" href="#contacto" data-magnetic>Sígueme <i></i></a>
+  </header>
+
+  <main>
+
+    <!-- ============ 01 · HERO ============ -->
+    <section class="hero" id="top" data-scene>
+      <div class="hero__top">
+        <p class="label">(01) — Lugares · Viajes · Momentos</p>
+        <div class="hero__stats">
+          <div><b>360°</b><span>de rincones</span></div>
+          <div><b>∞</b><span>recuerdos</span></div>
+        </div>
+      </div>
+
+      <h1 class="hero__title">
+        <span class="line"><span>Lugares que</span></span>
+        <span class="line"><span>vale la pena</span></span>
+        <span class="line"><span class="accent">recordar.</span></span>
+      </h1>
+
+      <div class="hero__actions">
+        <a class="btn" href="#explora" data-magnetic>
+          <span class="btn__dot"></span>
+          Explora el recorrido
+        </a>
+        <span class="scroll-hint">Desliza <i></i></span>
+      </div>
+
+      <div class="hero__word" aria-hidden="true">
+        <span>M</span><span>A</span><span>R</span><span>V</span><span>A</span><span>R</span>
+      </div>
+    </section>
+
+    <!-- ============ 02 · QUIÉN SOY ============ -->
+    <section class="about" id="quien" data-scene>
+      <div class="about__badge-col">
+        <div class="badge-stage" id="badgeStage">
+          <canvas class="aura" id="aura" aria-hidden="true"></canvas>
+          <div class="speedlines" aria-hidden="true"></div>
+
+          <div class="badge" id="badge">
+            <div class="badge__strap" aria-hidden="true"></div>
+            <div class="badge__clip" aria-hidden="true"></div>
+            <div class="badge__card" id="badgeCard" tabindex="0" role="img" aria-label="Credencial de Martin, creador de Marvar. Arrástrala o haz clic.">
+              <div class="badge__sheen" aria-hidden="true"></div>
+              <div class="badge__head">
+                <img src="assets/logo.webp" alt="">
+                <span>Pase de explorador</span>
+                <span class="badge__no">Nº 001</span>
+              </div>
+              <div class="badge__photo">
+                <img src="assets/martin.webp" alt="Martin, creador de Marvar, sentado frente a un faro junto al mar">
+              </div>
+              <div class="badge__foot">
+                <div>
+                  <strong>Martin</strong>
+                  <span>Creador · Explorador</span>
+                </div>
+                <span class="badge__runes" aria-hidden="true">ᛗᚨᚱᚢᚨᚱ</span>
+              </div>
+              <div class="badge__barcode" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <p class="badge-hint">Arrastra la credencial · Haz clic para activar el aura</p>
+      </div>
+
+      <div class="about__text">
+        <p class="label">(02) — Quién soy</p>
+        <h2 class="about__title">
+          <span class="line"><span>Soy Martin,</span></span>
+          <span class="line"><span>creador de <em>Marvar.</em></span></span>
+        </h2>
+        <p class="reveal-words">
+          Un espacio para compartir lugares, viajes y momentos especiales a través de fotografías y videos.
+        </p>
+        <p class="reveal-words">
+          Aquí encontrarás paisajes, naturaleza, historia, cultura y experiencias que vale la pena recordar.
+          Cada publicación es una invitación a descubrir nuevos rincones, disfrutar la belleza de nuestro entorno
+          y compartir recuerdos que nos conectan.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 03 · EXPLORA (scroll horizontal) ============ -->
+    <section class="explore" id="explora" data-scene>
+      <div class="explore__head">
+        <p class="label">(03) — Lo que encontrarás</p>
+        <h2>Fotos y videos<br>de cada <em>rincón.</em></h2>
+      </div>
+
+      <div class="explore__track" id="track">
+        <article class="card" data-img="PAISAJES">
+          <span class="card__n">01</span>
+          <svg class="card__art" viewBox="0 0 200 190" aria-hidden="true">
+            <path pathLength="1" d="M10 160 L70 70 L105 118 L138 80 L190 160 Z"/>
+            <circle pathLength="1" cx="148" cy="48" r="16"/>
+            <path pathLength="1" d="M20 175 H180"/>
+          </svg>
+          <h3>Paisajes</h3>
+          <p>Horizontes, costas y miradores que se quedan contigo.</p>
+          <span class="card__rune" aria-hidden="true">ᛚ</span>
+        </article>
+
+        <article class="card" data-img="NATURALEZA">
+          <span class="card__n">02</span>
+          <svg class="card__art" viewBox="0 0 200 190" aria-hidden="true">
+            <path pathLength="1" d="M100 175 C35 135 35 60 100 15 C165 60 165 135 100 175 Z"/>
+            <path pathLength="1" d="M100 175 V40 M100 85 L74 62 M100 115 L127 90 M100 145 L70 120"/>
+          </svg>
+          <h3>Naturaleza</h3>
+          <p>Selva, mar y montaña: la belleza de nuestro entorno.</p>
+          <span class="card__rune" aria-hidden="true">ᛒ</span>
+        </article>
+
+        <article class="card" data-img="HISTORIA">
+          <span class="card__n">03</span>
+          <svg class="card__art" viewBox="0 0 200 190" aria-hidden="true">
+            <path pathLength="1" d="M28 62 L100 22 L172 62 Z"/>
+            <path pathLength="1" d="M40 72 H160 M52 80 V152 M82 80 V152 M118 80 V152 M148 80 V152 M36 160 H164 M28 174 H172"/>
+          </svg>
+          <h3>Historia</h3>
+          <p>Rincones con siglos de memoria en cada piedra.</p>
+          <span class="card__rune" aria-hidden="true">ᛟ</span>
+        </article>
+
+        <article class="card" data-img="CULTURA">
+          <span class="card__n">04</span>
+          <svg class="card__art" viewBox="0 0 200 190" aria-hidden="true">
+            <path pathLength="1" d="M52 30 H148 V95 C148 142 100 172 100 172 C100 172 52 142 52 95 Z"/>
+            <path pathLength="1" d="M72 78 Q84 66 96 78 M104 78 Q116 66 128 78 M78 118 Q100 140 122 118"/>
+          </svg>
+          <h3>Cultura</h3>
+          <p>Tradiciones, sabores y gente que da vida a cada lugar.</p>
+          <span class="card__rune" aria-hidden="true">ᚷ</span>
+        </article>
+
+        <article class="card" data-img="EXPERIENCIAS">
+          <span class="card__n">05</span>
+          <svg class="card__art" viewBox="0 0 200 190" aria-hidden="true">
+            <circle pathLength="1" cx="100" cy="95" r="68"/>
+            <path pathLength="1" d="M100 38 L116 95 L100 152 L84 95 Z"/>
+            <path pathLength="1" d="M100 14 V28 M100 162 V176 M20 95 H34 M166 95 H180"/>
+          </svg>
+          <h3>Experiencias</h3>
+          <p>Momentos que vale la pena vivir… y recordar.</p>
+          <span class="card__rune" aria-hidden="true">ᛖ</span>
+        </article>
+
+        <div class="card card--end">
+          <p>Cada publicación es una invitación a descubrir algo nuevo.</p>
+          <a class="btn btn--light" href="#contacto" data-magnetic><span class="btn__dot"></span>Ver dónde publico</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 · MANIFIESTO ============ -->
+    <section class="manifesto" id="momentos" data-scene>
+      <div class="marquee" data-dir="1" aria-hidden="true">
+        <div class="marquee__inner">
+          <span>Lugares ✦ Recuerdos ✦ Momentos ✦&nbsp;</span><span>Lugares ✦ Recuerdos ✦ Momentos ✦&nbsp;</span>
+        </div>
+      </div>
+
+      <div class="manifesto__body">
+        <p class="label">(04) — Manifiesto</p>
+        <h2 class="manifesto__title">
+          <span class="line"><span>Cada publicación</span></span>
+          <span class="line"><span>es una invitación</span></span>
+          <span class="line"><span>a descubrir <em>nuevos</em></span></span>
+          <span class="line"><span><em>rincones.</em></span></span>
+        </h2>
+        <p class="manifesto__sub reveal-words">
+          Gracias por acompañarme en este recorrido. Si te gusta el material, sígueme y comparte
+          para que más personas formen parte de esta comunidad.
+        </p>
+      </div>
+
+      <div class="marquee" data-dir="-1" aria-hidden="true">
+        <div class="marquee__inner">
+          <span>Paisajes ✦ Naturaleza ✦ Historia ✦ Cultura ✦ Experiencias ✦&nbsp;</span><span>Paisajes ✦ Naturaleza ✦ Historia ✦ Cultura ✦ Experiencias ✦&nbsp;</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 · CONTACTO ============ -->
+    <section class="contact" id="contacto" data-scene>
+      <div class="contact__head">
+        <p class="label">(05) — Contáctame</p>
+        <h2 class="contact__title">
+          <span class="line"><span>Sigue el</span></span>
+          <span class="line"><span><em>recorrido.</em></span></span>
+        </h2>
+      </div>
+
+      <div class="links">
+        <a class="link-row" href="https://www.instagram.com/marvar.of/" target="_blank" rel="noopener">
+          <span class="link-row__n">01</span>
+          <span class="link-row__name">Instagram</span>
+          <span class="link-row__handle">@marvar.of</span>
+          <span class="link-row__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-row" href="https://www.tiktok.com/@_marvar__" target="_blank" rel="noopener">
+          <span class="link-row__n">02</span>
+          <span class="link-row__name">TikTok</span>
+          <span class="link-row__handle">@_marvar__</span>
+          <span class="link-row__arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="link-row" href="https://www.facebook.com/profile.php?id=61594277200658" target="_blank" rel="noopener">
+          <span class="link-row__n">03</span>
+          <span class="link-row__name">Facebook</span>
+          <span class="link-row__handle">Marvar</span>
+          <span class="link-row__arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <footer class="footer">
+        <p class="footer__tag">Marvar: lugares, recuerdos y momentos para compartir.</p>
+        <div class="footer__word" aria-hidden="true">MARVAR</div>
+        <div class="footer__bottom">
+          <span>© <span id="year">2026</span> Marvar</span>
+          <span class="footer__runes" aria-hidden="true">ᛗᚨᚱᚢᚨᚱ · ᛚᚢᚷᚨᚱᛖᛊ</span>
+          <a href="#top">Volver arriba ↑</a>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Librerías de animación -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <!-- Lógica principal (Three.js + animaciones) -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>

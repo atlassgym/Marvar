@@ -1,0 +1,17 @@
+IMÁGENES DE LA SECCIÓN "EXPLORA"
+================================
+
+Sube aquí una imagen por categoría con EXACTAMENTE estos nombres:
+
+  PAISAJES
+  NATURALEZA
+  HISTORIA
+  CULTURA
+  EXPERIENCIAS
+
+Formatos aceptados: .jpg  .jpeg  .png  .webp
+Ejemplo: PAISAJES.jpg, NATURALEZA.png, HISTORIA.webp
+
+- La página las detecta sola: no hay que tocar el código.
+- Si falta alguna, esa tarjeta sigue mostrando su dibujo azul.
+- Recomendado: fotos verticales (4:5) o cuadradas, de menos de 500 KB.

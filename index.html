@@ -123,7 +123,10 @@
             </div>
           </div>
         </div>
-        <p class="badge-hint">Arrastra la credencial · Haz clic para activar el aura</p>
+        <p class="badge-hint">
+          <span class="hint-desk">Arrastra la credencial · Haz clic para activar el aura</span>
+          <span class="hint-touch">Toca la credencial · Activa el aura</span>
+        </p>
       </div>
 
       <div class="about__text">
@@ -213,6 +216,13 @@
           <a class="btn btn--light" href="#contacto" data-magnetic><span class="btn__dot"></span>Ver dónde publico</a>
         </div>
       </div>
+
+      <!-- indicador del carrusel (solo celular y tablet) -->
+      <div class="explore__ui" aria-hidden="true">
+        <span class="explore__count"><b id="exCur">01</b> / 06</span>
+        <span class="explore__bar"><i id="exBar"></i></span>
+        <span class="explore__swipe">Desliza →</span>
+      </div>
     </section>
 
     <!-- ============ 04 · MANIFIESTO ============ -->
@@ -236,53 +246,71 @@
           para que más personas formen parte de esta comunidad.
         </p>
       </div>
-
-      <div class="marquee" data-dir="-1" aria-hidden="true">
-        <div class="marquee__inner">
-          <span>Paisajes ✦ Naturaleza ✦ Historia ✦ Cultura ✦ Experiencias ✦&nbsp;</span><span>Paisajes ✦ Naturaleza ✦ Historia ✦ Cultura ✦ Experiencias ✦&nbsp;</span>
-        </div>
-      </div>
     </section>
 
-    <!-- ============ 05 · CONTACTO ============ -->
-    <section class="contact" id="contacto" data-scene>
-      <div class="contact__head">
-        <p class="label">(05) — Contáctame</p>
-        <h2 class="contact__title">
-          <span class="line"><span>Sigue el</span></span>
-          <span class="line"><span><em>recorrido.</em></span></span>
+    <!-- ============ 05 · GRAN FINAL: REDES ============ -->
+    <section class="finale" id="contacto" data-scene>
+      <!-- hueco donde aterriza el medallón 3D -->
+      <div class="finale__seal" id="finaleSeal" aria-hidden="true"></div>
+
+      <div class="finale__head">
+        <p class="label">(05) — Sígueme</p>
+        <h2 class="finale__title">
+          <span class="line"><span>Sigue el <em>recorrido.</em></span></span>
         </h2>
+        <p class="finale__tag">Marvar: lugares, recuerdos y momentos para compartir.</p>
       </div>
 
-      <div class="links">
-        <a class="link-row" href="https://www.instagram.com/marvar.of/" target="_blank" rel="noopener">
-          <span class="link-row__n">01</span>
-          <span class="link-row__name">Instagram</span>
-          <span class="link-row__handle">@marvar.of</span>
-          <span class="link-row__arrow" aria-hidden="true">↗</span>
+      <div class="socials">
+        <a class="social" data-net="instagram" href="https://www.instagram.com/marvar.of/" target="_blank" rel="noopener">
+          <span class="social__glow" aria-hidden="true"></span>
+          <span class="social__top">
+            <svg class="social__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/>
+            </svg>
+            <span class="social__arrow" aria-hidden="true">↗</span>
+          </span>
+          <span class="social__body">
+            <span class="social__name">Instagram</span>
+            <span class="social__handle">@marvar.of</span>
+          </span>
         </a>
-        <a class="link-row" href="https://www.tiktok.com/@_marvar__" target="_blank" rel="noopener">
-          <span class="link-row__n">02</span>
-          <span class="link-row__name">TikTok</span>
-          <span class="link-row__handle">@_marvar__</span>
-          <span class="link-row__arrow" aria-hidden="true">↗</span>
+
+        <a class="social" data-net="tiktok" href="https://www.tiktok.com/@_marvar__" target="_blank" rel="noopener">
+          <span class="social__glow" aria-hidden="true"></span>
+          <span class="social__top">
+            <svg class="social__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M16.2 2.5c.4 2.6 2 4.3 4.5 4.5v3.3c-1.6.1-3.1-.4-4.5-1.3v6.4a5.9 5.9 0 1 1-5.9-5.9c.3 0 .6 0 .9.1v3.4a2.6 2.6 0 1 0 1.7 2.4V2.5h3.3z"/>
+            </svg>
+            <span class="social__arrow" aria-hidden="true">↗</span>
+          </span>
+          <span class="social__body">
+            <span class="social__name">TikTok</span>
+            <span class="social__handle">@_marvar__</span>
+          </span>
         </a>
-        <a class="link-row" href="https://www.facebook.com/profile.php?id=61594277200658" target="_blank" rel="noopener">
-          <span class="link-row__n">03</span>
-          <span class="link-row__name">Facebook</span>
-          <span class="link-row__handle">Marvar</span>
-          <span class="link-row__arrow" aria-hidden="true">↗</span>
+
+        <a class="social" data-net="facebook" href="https://www.facebook.com/profile.php?id=61594277200658" target="_blank" rel="noopener">
+          <span class="social__glow" aria-hidden="true"></span>
+          <span class="social__top">
+            <svg class="social__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M13.6 21.5v-8.6h2.9l.4-3.4h-3.3V7.4c0-1 .3-1.6 1.7-1.6h1.8v-3a24 24 0 0 0-2.6-.1c-2.6 0-4.4 1.6-4.4 4.5v2.4H7.2v3.4h2.9v8.6h3.5z"/>
+            </svg>
+            <span class="social__arrow" aria-hidden="true">↗</span>
+          </span>
+          <span class="social__body">
+            <span class="social__name">Facebook</span>
+            <span class="social__handle">Marvar</span>
+          </span>
         </a>
       </div>
 
       <footer class="footer">
-        <p class="footer__tag">Marvar: lugares, recuerdos y momentos para compartir.</p>
-        <div class="footer__word" aria-hidden="true">MARVAR</div>
-        <div class="footer__bottom">
-          <span>© <span id="year">2026</span> Marvar</span>
-          <span class="footer__runes" aria-hidden="true">ᛗᚨᚱᚢᚨᚱ · ᛚᚢᚷᚨᚱᛖᛊ</span>
-          <a href="#top">Volver arriba ↑</a>
-        </div>
+        <span>© <span id="year">2026</span> Marvar</span>
+        <span class="footer__runes" aria-hidden="true">ᛗᚨᚱᚢᚨᚱ · ᛚᚢᚷᚨᚱᛖᛊ</span>
+        <a href="#top">Volver arriba ↑</a>
       </footer>
     </section>
 

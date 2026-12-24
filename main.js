@@ -32,19 +32,23 @@ const RUNES = [...'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗ�
 // Estado visual de cada sección (en el mismo orden que los <section data-scene>)
 //  bg: fondo de la página · fg: color de runas/ruta · light: tinte del cromo
 //  med: posición del medallón (x,y en fracción de media pantalla), z, escala, opacidad
+//       o { anchor: '#id' } para que se coloque sobre un elemento de la página
+//  route: visibilidad de la ruta y el avión · runes: intensidad de las runas flotantes
 const STATES = [
-  { bg: '#ece7df', fg: '#0b0b0d', light: '#ffffff', med: { x: .48, y: .02, z: 0, s: 1, o: 1 } },        // hero
-  { bg: '#0b0b0d', fg: '#4fd6ff', light: '#4fd6ff', med: { x: -.72, y: -.04, z: -5, s: 1.65, o: .6 } }, // quién soy (halo detrás de la credencial)
-  { bg: '#04141e', fg: '#50dcff', light: '#50dcff', med: { x: 0, y: 0, z: -7, s: 1.7, o: .35 } },      // explora
-  { bg: '#1c0405', fg: '#ff3b3b', light: '#ff3030', med: { x: .68, y: .14, z: -3, s: .9, o: .85 } },    // manifiesto
-  { bg: '#0b0b0d', fg: '#ece7df', light: '#ffffff', med: { x: .66, y: -.12, z: -4, s: .85, o: .6 } },     // contacto
+  { bg: '#ece7df', fg: '#0b0b0d', light: '#ffffff', route: 1, runes: 1, med: { x: .48, y: .02, z: 0, s: 1, o: 1 } },          // hero
+  { bg: '#0b0b0d', fg: '#4fd6ff', light: '#4fd6ff', route: 1, runes: 1, med: { x: -.72, y: -.04, z: -5, s: 1.65, o: .6 } },   // quién soy (halo detrás de la credencial)
+  { bg: '#04141e', fg: '#50dcff', light: '#50dcff', route: 1, runes: .8, med: { x: 0, y: 0, z: -7, s: 1.7, o: .35 } },        // explora
+  { bg: '#140606', fg: '#e5544b', light: '#ff4a3a', route: 0, runes: .25, med: { x: 0, y: .9, z: -10, s: .5, o: 0 } },        // manifiesto: limpio, sin medallón ni ruta
+  { bg: '#0b0b0d', fg: '#ece7df', light: '#ffffff', route: 0, runes: .3, med: { anchor: '#finaleSeal' } },                    // final: el medallón aterriza sobre las redes
 ];
+// En celular el medallón vive solo en la portada; después se aleja y se desvanece
+// para que ningún texto quede encima del 3D.
 const MOBILE_MED = [
-  { x: 0, y: .42, z: -1, s: .6, o: .95 },   // hero: arriba, el título queda debajo
-  { x: 0, y: .1, z: -6, s: 1.1, o: .3 },    // quién soy: halo detrás de la credencial
-  { x: 0, y: 0, z: -8, s: 1.2, o: .18 },    // explora
-  { x: 0, y: .1, z: -7, s: 1, o: .2 },      // manifiesto
-  { x: 0, y: .1, z: -7, s: 1, o: .2 },      // contacto
+  { x: 0, y: .36, z: -1, s: .58, o: 1 },    // hero: arriba, el título queda debajo
+  { x: 0, y: .7, z: -9, s: .4, o: 0 },      // quién soy
+  { x: 0, y: .7, z: -9, s: .4, o: 0 },      // explora
+  { x: 0, y: .7, z: -9, s: .4, o: 0 },      // manifiesto
+  { anchor: '#finaleSeal' },                // final: vuelve como sello sobre las redes
 ];
 STATES.forEach(s => { s.bgC = new THREE.Color(s.bg); s.fgC = new THREE.Color(s.fg); s.lightC = new THREE.Color(s.light); });
 
@@ -89,11 +93,35 @@ function mixColor(key, out) {
   const a = STATES[i], b = STATES[Math.min(i + 1, STATES.length - 1)];
   return out.copy(a[key]).lerp(b[key], k);
 }
+// Tamaño del medallón completo (con la órbita de runas) en unidades 3D a escala 1
+const MED_SIZE = 5.8;
+// Convierte un estado "anclado" a un elemento en posición/escala de pantalla
+function resolveMed(m) {
+  if (!m.anchor) return m;
+  const el = $(m.anchor);
+  if (!el) return { x: 0, y: 0, z: 0, s: 0, o: 0 };
+  const r = el.getBoundingClientRect();
+  return {
+    x: ((r.left + r.width / 2) / innerWidth) * 2 - 1,
+    y: 1 - ((r.top + r.height / 2) / VH()) * 2,
+    z: 0,
+    s: (r.height / VH()) * visH / MED_SIZE,
+    o: 1,
+    anchored: true,
+  };
+}
 function mixMed() {
   const { i, k } = state.blend;
   const src = isMobile() ? MOBILE_MED : STATES.map(s => s.med);
-  const a = src[i], b = src[Math.min(i + 1, src.length - 1)];
-  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), s: lerp(a.s, b.s, k), o: lerp(a.o, b.o, k) };
+  const a = resolveMed(src[i]), b = resolveMed(src[Math.min(i + 1, src.length - 1)]);
+  return {
+    x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), s: lerp(a.s, b.s, k), o: lerp(a.o, b.o, k),
+    anchored: (a.anchored && k < .5) || (b.anchored && k > .02),
+  };
+}
+function mixNum(key) {
+  const { i, k } = state.blend;
+  return lerp(STATES[i][key], STATES[Math.min(i + 1, STATES.length - 1)][key], k);
 }
 
 /* ---------------------------------------------------------
@@ -227,7 +255,7 @@ async function initThree(logoTex) {
 
   const routeMat = new THREE.MeshBasicMaterial({ color: 0x0b0b0d, transparent: true, opacity: .95 });
   const ghostMat = new THREE.LineDashedMaterial({ color: 0x0b0b0d, dashSize: .14, gapSize: .14, transparent: true, opacity: .3 });
-  const planeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .85, roughness: .22, side: THREE.DoubleSide, flatShading: true });
+  const planeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .85, roughness: .22, side: THREE.DoubleSide, flatShading: true, transparent: true });
   const plane3d = new THREE.Mesh(paperPlaneGeometry(), planeMat);
   plane3d.up.set(0, 0, 1);
   plane3d.scale.setScalar(isMobile() ? .3 : .46);
@@ -265,7 +293,7 @@ async function initThree(logoTex) {
     const radial = 6;
     const tubeGeo = new THREE.TubeGeometry(curve, segs, isMobile() ? .013 : .02, radial, false);
     plane3d.scale.setScalar(isMobile() ? .3 : .46);
-    routeMat.opacity = isMobile() ? .6 : .95;
+    route.baseOpacity = isMobile() ? .6 : .95;
     route.idxPerSeg = radial * 6;
     route.segs = segs;
     route.tube = new THREE.Mesh(tubeGeo, routeMat);
@@ -275,6 +303,8 @@ async function initThree(logoTex) {
     route.ghost = new THREE.Line(ghostGeo, ghostMat);
     route.ghost.computeLineDistances();
     world.add(route.ghost);
+    // en celular la ruta se oculta: menos ruido detrás del texto
+    route.tube.visible = route.ghost.visible = !isMobile();
 
     // muestras para buscar el punto del recorrido a la altura de la pantalla
     route.samples = [];
@@ -284,21 +314,24 @@ async function initThree(logoTex) {
     }
 
     // runas flotantes a lo largo de la página
-    const count = isMobile() ? 26 : 46;
+    const mob = isMobile();
+    const count = mob ? 14 : 46;
     for (let i = 0; i < count; i++) {
       const mat = new THREE.SpriteMaterial({ map: getRune(RUNES[(i * 7) % RUNES.length]), transparent: true, depthWrite: false });
       const s = new THREE.Sprite(mat);
-      const P = lerp(VH() * .9, docH, Math.random());
-      const z = lerp(-6, 1.5, Math.random());
-      s.position.set((Math.random() * 2 - 1) * halfW * 1.25, docToY(P), z);
-      s.userData = { y0: s.position.y, phase: Math.random() * 6.28, speed: .3 + Math.random() * .6, base: .55 + Math.random() * .3 };
-      s.scale.setScalar(lerp(.22, .5, Math.random()));
+      const P = mob ? lerp(VH(), docH, (i + Math.random()) / count) : lerp(VH() * .9, docH, Math.random());
+      const z = mob ? lerp(-3, 0, Math.random()) : lerp(-6, 1.5, Math.random());
+      // en celular solo en los bordes, lejos del texto
+      const x = mob ? (i % 2 ? 1 : -1) * halfW * lerp(.86, 1.02, Math.random()) : (Math.random() * 2 - 1) * halfW * 1.25;
+      s.position.set(x, docToY(P), z);
+      s.userData = { y0: s.position.y, phase: Math.random() * 6.28, speed: .3 + Math.random() * .6, base: mob ? .28 + Math.random() * .15 : .55 + Math.random() * .3 };
+      s.scale.setScalar(mob ? lerp(.16, .26, Math.random()) : lerp(.22, .5, Math.random()));
       world.add(s);
       route.floating.push(s);
     }
 
     // polvo
-    const dustN = isMobile() ? 380 : 800;
+    const dustN = mob ? 240 : 800;
     const pos = new Float32Array(dustN * 3);
     for (let i = 0; i < dustN; i++) {
       pos[i * 3] = (Math.random() * 2 - 1) * halfW * 1.6;
@@ -335,6 +368,7 @@ async function initThree(logoTex) {
   let headT = 0;
   let medPos = { x: 0, y: 0, z: 0, s: 0, o: 0 };
   let spinBoost = 0;
+  let routeK = 1;
 
   three.buildWorld = buildWorld;
   three.update = (time, dt) => {
@@ -356,7 +390,8 @@ async function initThree(logoTex) {
     planeMat.color.copy(chrome.color);
 
     // medallón
-    for (const k of ['x', 'y', 'z', 's', 'o']) medPos[k] = damp(medPos[k], target[k], 4, dt);
+    const rate = target.anchored ? 14 : 4;
+    for (const k of ['x', 'y', 'z', 's', 'o']) medPos[k] = damp(medPos[k], target[k], rate, dt);
     medallion.position.set(medPos.x * halfW, medPos.y * visH * .5, medPos.z);
     medallion.scale.setScalar(Math.max(.0001, medPos.s * (.2 + .8 * intro)));
     spinBoost = damp(spinBoost, Math.abs(state.vel) * .02, 4, dt);
@@ -381,6 +416,12 @@ async function initThree(logoTex) {
     // mundo: se mueve con el scroll
     world.position.y = (state.scroll / VH()) * visH;
 
+    routeK = damp(routeK, mixNum('route'), 5, dt);
+    routeMat.opacity = (route.baseOpacity || .95) * routeK;
+    ghostMat.opacity = .3 * routeK;
+    planeMat.opacity = routeK;
+    const runesK = mixNum('runes');
+
     if (route.curve) {
       const targetY = docToY(state.scroll + VH() * .56);
       headT = damp(headT, tAtY(targetY), 6, dt);
@@ -392,7 +433,7 @@ async function initThree(logoTex) {
       plane3d.position.copy(tmpV);
       plane3d.lookAt(tmpV.x + tmpT.x, tmpV.y + tmpT.y, tmpV.z + tmpT.z);
       plane3d.rotateZ(-tmpT.x * 1.1 + Math.sin(time * 2.2) * .12);
-      plane3d.visible = intro > .5;
+      plane3d.visible = intro > .5 && !isMobile() && routeK > .02;
     }
 
     routeMat.color.copy(fg);
@@ -403,7 +444,7 @@ async function initThree(logoTex) {
       s.position.y = u.y0 + Math.sin(time * u.speed + u.phase) * .18;
       s.material.rotation = Math.sin(time * u.speed * .7 + u.phase) * .4;
       s.material.color.copy(fg);
-      s.material.opacity = u.base * intro;
+      s.material.opacity = u.base * intro * runesK;
     });
     if (route.dust) route.dust.rotation.y = Math.sin(time * .05) * .05;
 
@@ -508,7 +549,7 @@ function setupAnimations() {
   });
 
   // títulos: las líneas suben desde abajo
-  $$('.about__title, .manifesto__title, .contact__title, .explore__head h2').forEach(h => {
+  $$('.about__title, .manifesto__title, .finale__title, .explore__head h2').forEach(h => {
     const lines = h.querySelectorAll('.line > span');
     const targets = lines.length ? lines : [h];
     gsap.from(targets, {
@@ -529,14 +570,24 @@ function setupAnimations() {
   badge.hideForDrop();
   ScrollTrigger.create({ trigger: '#badgeStage', start: 'top 82%', once: true, onEnter: () => badge.dropIn() });
 
-  // filas de contacto
-  gsap.from('.link-row', {
-    y: 60, opacity: 0, duration: 1, stagger: .1, ease: 'expo.out',
-    scrollTrigger: { trigger: '.links', start: 'top 85%' },
+  // gran final: las tarjetas de redes se levantan en abanico
+  gsap.from('.social', {
+    y: 90, rotateX: -35, opacity: 0, duration: 1.3, stagger: .12, ease: 'expo.out',
+    transformOrigin: '50% 100%', clearProps: 'transform,opacity',
+    scrollTrigger: { trigger: '.socials', start: 'top 88%' },
   });
-  gsap.from('.footer__word', {
-    yPercent: 40, opacity: 0, duration: 1.6, ease: 'expo.out',
-    scrollTrigger: { trigger: '.footer', start: 'top 75%' },
+  gsap.from('.finale__tag, .finale .label', {
+    opacity: 0, y: 20, duration: 1, stagger: .1, ease: 'power3.out',
+    scrollTrigger: { trigger: '.finale__head', start: 'top 85%' },
+  });
+
+  // brillo que sigue al cursor dentro de cada red
+  $$('.social').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
   });
 
   // EXPLORA: scroll horizontal en escritorio, vertical en móvil
@@ -566,11 +617,41 @@ function setupAnimations() {
     });
   });
 
+  // celular y tablet: carrusel que se desliza con el dedo
   mm.add('(max-width: 900px)', () => {
-    $$('.card').forEach(card => {
-      if (card.classList.contains('card--end')) return;
-      drawCard(card, { scrollTrigger: { trigger: card, start: 'top 80%' } });
+    const track = $('#track');
+    const cards = $$('.card', track);
+    const bar = $('#exBar');
+    const cur = $('#exCur');
+    const drawn = new WeakSet();
+
+    // dibuja la ilustración de cada tarjeta cuando entra al carrusel
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting || drawn.has(e.target)) return;
+        drawn.add(e.target);
+        if (!e.target.classList.contains('card--end')) drawCard(e.target, { duration: 1.4 });
+      });
+    }, { root: track, threshold: .55 });
+    cards.forEach(c => io.observe(c));
+
+    // contador y barra de progreso
+    const onScroll = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const p = max > 0 ? track.scrollLeft / max : 0;
+      bar.style.transform = `scaleX(${(1 + p * (cards.length - 1)) / cards.length})`;
+      cur.textContent = String(Math.round(p * (cards.length - 1)) + 1).padStart(2, '0');
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // las tarjetas entran escalonadas desde la derecha
+    gsap.from(cards.slice(0, 3), {
+      x: 80, opacity: 0, duration: 1.1, stagger: .1, ease: 'expo.out', clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: track, start: 'top 85%' },
     });
+
+    return () => { io.disconnect(); track.removeEventListener('scroll', onScroll); track.scrollLeft = 0; };
   });
 
   ScrollTrigger.addEventListener('refresh', () => {
